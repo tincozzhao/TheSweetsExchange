@@ -11,6 +11,10 @@ import { formatPrice } from '../lib/format.js';
 import { cookieHref } from '../lib/router.js';
 import { asset } from '../lib/assets.js';
 
+// Available items first, then the popular ones, then everything else (original order kept within each group).
+const rank = (p) => (!isUnavailable(p) ? 0 : POPULAR.has(p.id) ? 1 : 2);
+const MENU_ORDER = PRODUCTS.map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([p]) => p);
+
 export default function FreshlyBaked({ order, onAdd }) {
   const scroller = useRef(null);
   const reduce = useReducedMotion();
@@ -69,7 +73,7 @@ export default function FreshlyBaked({ order, onAdd }) {
         aria-label="Freshly baked sweets. Scroll horizontally to see more."
         className="slim-scrollbar edge-pad relative mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-pl-5 pb-10 pt-2"
       >
-        {PRODUCTS.map((p, i) => {
+        {MENU_ORDER.map((p, i) => {
           const price = formatPrice(p.price);
           // no "Available" tag; flagged flavors get "Popular", other statuses (sold out, limited...) still show
           const avail =
